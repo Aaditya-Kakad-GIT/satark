@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Data: raw and processed datasets live outside the repo (~/data/satark)
+data/
+*.csv
+*.parquet
+*.xlsx
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db
