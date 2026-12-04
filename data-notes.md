@@ -8,10 +8,10 @@ Licence and page row counts were read from each dataset page on 3 Dec 2026. The 
 
 | # | Dataset | Licence | Rows (page) | Rows (counted) | Synthetic? | Use |
 |---|---------|---------|-------------|----------------|------------|-----|
-| 1 | [anmolshrivastav/scam_ham_india_14_languages](https://huggingface.co/datasets/anmolshrivastav/scam_ham_india_14_languages) | MIT | 14,000 (train 12,600 / test 1,400) | TODO | Yes | Training |
-| 2 | [Ridham115/indian-scam-sms-synthetic-audited](https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited) | CC-BY-4.0 | 1,580 (797 scam / 783 safe) | TODO | Yes | Training + validation |
-| 3 | [DatasetNewUser/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset](https://huggingface.co/datasets/DatasetNewUser/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset) | Apache-2.0 | 10,000 | TODO | Not stated | Training (Hinglish) |
-| 4 | [Spam SMS in Hindi Language (IEEE DataPort)](https://ieee-dataport.org/documents/spam-sms-hindi-language), DOI 10.21227/5y8x-n678 | CC BY 4.0 | 3,894 | TODO | Not stated | Training |
+| 1 | [anmolshrivastav/scam_ham_india_14_languages](https://huggingface.co/datasets/anmolshrivastav/scam_ham_india_14_languages) | MIT | 14,000 (train 12,600 / test 1,400) | 12,600 train + 1,400 test | Yes | Training |
+| 2 | [Ridham115/indian-scam-sms-synthetic-audited](https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited) | CC-BY-4.0 | 1,580 (797 scam / 783 safe) | 1,580 | Yes | Training + validation |
+| 3 | [DatasetNewUser/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset](https://huggingface.co/datasets/DatasetNewUser/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset) | Apache-2.0 | 10,000 | 10,000 | Not stated | Training (Hinglish) |
+| 4 | [Spam SMS in Hindi Language (IEEE DataPort)](https://ieee-dataport.org/documents/spam-sms-hindi-language), DOI 10.21227/5y8x-n678 | CC BY 4.0 | 3,894 | not counted, skipped | Not stated | Training |
 | 5 | Satark real test set (hand-labelled) | Ours | 0 so far | TODO | No | **Test only, never trained on** |
 
 ## Columns (from the page viewers; confirm after download)
