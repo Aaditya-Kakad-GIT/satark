@@ -1,29 +1,29 @@
 # Data notes
 
-## Datasets (public, in ~/data/satark/raw/)
+Raw files live in WSL at `~/data/satark/raw/<dataset>/`. They are never committed to this repo (see `.gitignore`).
 
-| # | Name | Train rows | Test rows | Duplicates | Labels | Licence |
-|---|------|-----------|-----------|------------|--------|---------|
-| 1 | scam_ham_india_14_languages | 12,600 (6,300 scam / 6,300 safe) | 1,400 (700 / 700) | 970 train, 54 test | 1 = scam, 0 = safe | MIT |
-| 2 | <name> | 1,580 | none | 0 | scam / safe | CC-BY-4.0 |
-| 3 | <name> | 10,000 (5,000 / 5,000) | none | 378 | 1 = scam, 0 = safe | Apache-2.0 |
-| 4 | <name> (IEEE) | skipped | skipped | skipped | skipped | CC BY 4.0, needs a paid subscription |
+Licence and page row counts were read from each dataset page on 3 Dec 2026. The "counted" column is filled in after download by running our own count, not copied from the page.
 
-## Our own files (in ~/data/satark/real/)
+## Datasets
 
-- **train_v3.csv** (63 rows, 37 scam / 26 normal): current training set.
-  Built from train_v2.csv. Removed rows 53 and 54 (hoax messages, not scams under the rubric)
-  and rows 66 and 67 (CC BY-NC-ND, no derivatives, source dataset unknown).
-  Extra columns: `is_synthetic` (True for ids 61 to 65) and `note`
-  ("data origin unknown" for ids 55, 56 and 60).
-- **train_v2.csv** (67 rows): kept unchanged as the source for v3.
-- **test_v0.csv** (50 rows, 30 scam / 20 normal, English only): the only candidate test set so far.
-  It shares no exact messages with train_v2, but it shares templates with it
-  (electricity cut, KBC lottery), so it is easier than real life. It has no Marathi or Hindi yet.
-- **test_real_v0.csv**: all 37 rows are copies of train_v0 rows. Do not use as a test set.
-- train_v0.csv and train_v1.csv: superseded. Do not use.
+| # | Dataset | Licence | Rows (page) | Rows (counted) | Synthetic? | Use |
+|---|---------|---------|-------------|----------------|------------|-----|
+| 1 | [anmolshrivastav/scam_ham_india_14_languages](https://huggingface.co/datasets/anmolshrivastav/scam_ham_india_14_languages) | MIT | 14,000 (train 12,600 / test 1,400) | 12,600 train + 1,400 test | Yes | Training |
+| 2 | [Ridham115/indian-scam-sms-synthetic-audited](https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited) | CC-BY-4.0 | 1,580 (797 scam / 783 safe) | 1,580 | Yes | Training + validation |
+| 3 | [DatasetNewUser/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset](https://huggingface.co/datasets/DatasetNewUser/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset) | Apache-2.0 | 10,000 | 10,000 | Not stated | Training (Hinglish) |
+| 4 | [Spam SMS in Hindi Language (IEEE DataPort)](https://ieee-dataport.org/documents/spam-sms-hindi-language), DOI 10.21227/5y8x-n678 | CC BY 4.0 | 3,894 | not counted, skipped | Not stated | Training |
+| 5 | Satark real test set (hand-labelled) | Ours | `test_v0.csv` 50 (English) + `test_multilingual_v1.csv` 20 (Marathi, Hindi/Hinglish) | 70 | No | **Test only, never trained on** |
 
-## Sources and licences for train_v3 rows 51 to 65
+## Our own files (in `~/data/satark/real/`)
+
+- **`train_v3.csv`** (63 rows, 37 scam / 26 normal): current real-message training set, built from `train_v2.csv` on 6 Dec. Removed rows 53 and 54 (hoax messages, not scams under the rubric) and rows 66 and 67 (CC BY-NC-ND, no derivatives, source dataset unknown). Extra columns: `is_synthetic` (True for ids 61 to 65) and `note` ("data origin unknown" for ids 55, 56 and 60). Built by `scripts/make_v3.py`.
+- **`train_v2.csv`** (67 rows): kept unchanged as the source for v3.
+- **`test_v0.csv`** (50 rows, 30 scam / 20 normal, English only): test set. No exact messages shared with `train_v2.csv`, but it shares templates with it (see Things to watch).
+- **`test_multilingual_v1.csv`** (20 rows, 10 scam / 10 normal; 10 Marathi, 10 Hindi/Hinglish): real messages received by the author, redacted (`[URL]`, `[PHONE]` and similar). Built from `test_multilingual.csv` by `scripts/check_multilingual.py`, which adds a `language` column. No exact overlap with `train_v3.csv` or `test_v0.csv` (checked 6 Dec). Private messages: never commit this file.
+- **`test_real_v0.csv`** (37 rows): all copies of `train_v0` rows. Do not use as a test set.
+- `train_v0.csv` and `train_v1.csv`: superseded, do not use.
+
+## Sources and licences for `train_v3.csv` rows 51 to 65
 
 | Rows | Source | Licence | Note |
 |------|--------|---------|------|
@@ -32,25 +32,28 @@
 | 61 to 63 | snorbyte/indic-audio-natural-conversations-sample | CC BY 4.0, gated | Synthetic, seeded from DailyDialog. DailyDialog's own licence not checked: check before publishing. |
 | 64, 65 | Prakhar-Bhartiya/Hinglish-Finetuning-Dataset | Apache-2.0, for research purposes | Synthetic (Gemini-2.5-Pro). |
 
+## Columns (datasets 1 to 3 confirmed on the downloaded files; dataset 4 from the page viewer)
+
+1. `text`, `label` (0 safe, 1 scam; checked on the downloaded data, English plus Assamese, Odia and Telugu rows), `language`. 14 languages, about 1,000 rows each, Marathi included.
+2. `row_id`, `text`, `label`, `original_label`, `scam_type`, `language`, `generator`, `topic`, `audit_action`. Labels are words (`scam` / `safe`).
+3. `text`, `label` (0 safe, 1 scam; checked on the downloaded data), `scam_category`, `caller_type`, `audio_duration`, `urgency_level`, `contains_blackmail`, `language_style`. `language_style` is always `hinglish`, so it carries no information.
+4. `Message`, `Label` (`Hindi.csv`).
+
 ## Things to watch
 
-- **Duplicates:** `len()` counts duplicates. Dedupe before training.
-- **Train/test overlap in dataset 1:** 87 test messages also appear in train.
-- **Balanced labels:** datasets 1 and 3 are exactly 50/50, so they were built, not collected. Accuracy on them says little about real traffic.
-- **Label codes differ:** dataset 2 uses scam/safe. Datasets 1 and 3 use 1 = scam, 0 = safe.
-- **"ham"** means legitimate, not "real". Dataset 1 is synthetic.
-- **Dataset 2 labelling:** `label` is final, `original_label` is what the generator was asked to produce.
-  A blind LLM judge never saw `original_label`. There are also human/assistant reviewers (Phase 3.5),
-  but no human check is confirmed. 35 labels were flipped (33 safe to scam, 2 scam to safe), 74 rows removed,
-  and 1,350 of 1,580 rows were not individually reviewed.
-- **Dataset 2 scam rubric:** deceives the reader to get money, an OTP/credentials or a risky action.
-  Borderline messages are removed.
-- **Dataset 3:** <keep your existing notes here>
-- **Dataset 4:** skipped (paid subscription).
-- **Dataset 1 extra files:** scam_ham_india_14_languages.csv and indic_test_suite_clean.csv are not described in the README and were not checked. Do not load them for training or testing.
-- **Template overlap:** test_v0 and train_v2 share no exact messages, but share templates (electricity, KBC lottery). The test is easier than real life.
-- **Synthetic caveat:** much of the data is synthetic, so a good score here does not prove it works on real messages.
+- **Duplicates (counted 4 Dec):** dataset 1 train 970, test 54; dataset 3 378; dataset 2 none.
+- **Train/test overlap (dataset 1):** 87 test messages also appear in train (checked 5 Dec). Remove them from train before training, or measure on a cleaned test.
+- **Labels in datasets 1 and 3 are exactly 50/50** (6,300/6,300, 700/700, 5,000/5,000), so they were built balanced, not collected naturally.
+- **Label codes differ:** dataset 2 uses words, datasets 1 and 3 use 0 (safe) and 1 (scam). Map them to one scheme before combining.
+- **Dataset 2** asks users to link the repository and the project that produced it, and says the terms of the text-generation providers may restrict some uses.
+- **Dataset 2 labels** follow `label_rubric.md`. A blind LLM judge (it never saw `original_label`) and human/assistant reviewers (Phase 3.5) applied it. Scam means the message deceives the reader to get money, an OTP/credentials or a risky action. Borderline messages were removed, not guessed. 1,350 of 1,580 rows were not individually reviewed. It is not clear that any human checked rows.
+- **Dataset 3** is phone-call text, not SMS, and does not say whether the text is real or generated. The card mentions `source` and `language` columns that the file does not have. 378 exact duplicates found. The safe calls are everyday family and work talk, so the negatives are easy.
+- **Dataset 4** needs an IEEE DataPort subscription to download (checked 4 Dec). Skipped. Satark trains on datasets 1 to 3 only.
+- Datasets 1 and 2 are synthetic. Accuracy on them says little about real messages; only dataset 5 measures that.
+- **Template overlap (checked 6 Dec):** `test_v0.csv` and `train_v2.csv` share no exact messages, but share templates (electricity cut, KBC lottery). `test_multilingual_v1.csv` also reuses scam templates that appear in `train_v3.csv` and `test_v0.csv` (e-challan, India Post parcel, part-time YouTube jobs, hospital money request, SEBI stock groups, credit-card fee). Scammers reuse templates in real life, so this is expected, but it means the test is easier than a brand-new scam. Its normal rows are mostly family and college chat, which is easy.
+- **Dataset 1 extra files:** `scam_ham_india_14_languages.csv` and `indic_test_suite_clean.csv` are not described in the README and were not checked. Do not load them for training or testing.
 
-## Attribution
+## Attribution (needed for CC BY datasets 2 and 4)
 
-<keep your existing attribution section here>
+- Ridham115, *indian-scam-sms-synthetic-audited*, Hugging Face, CC BY 4.0.
+- Ponnekanty Y. R. T., Sahoo A., Puthiyaveettil F. S., Elangovan R., Abirami A. M., *Spam SMS in Hindi Language*, IEEE DataPort, doi:10.21227/5y8x-n678, CC BY 4.0.
