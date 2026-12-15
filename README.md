@@ -14,6 +14,17 @@ Satark (सतर्क, "alert") checks a suspicious SMS or WhatsApp message an
 
 The model is trained on open datasets. Each dataset and its licence will be listed in `data-notes.md`.
 
+# Satark
+
+One sentence: an open scam-message explainer for Marathi, Hindi and English.
+
+## Data
+Where the data comes from, in 2-3 lines. Credit the source and say it is MIT licensed.
+(Say synthetic where it is synthetic.)
+
+## Baseline results
+(the block from before, with your finding)
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
