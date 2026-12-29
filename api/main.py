@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from api.check import check
 
 app = FastAPI()
-DB_URL = os.environ.get["DATABASE_URL"]
+DB_URL = os.environ.get("DATABASE_URL")
 
 @app.get("/health")
 def health():
