@@ -1,6 +1,6 @@
 import joblib
 from api.redact import redact
-from api.explain import explain, NEXT_STEPS, DISCLAIMER
+from api.explain import explain,  DISCLAIMER
 
 lang_model = joblib.load("models/language_v1.joblib")
 m1 = joblib.load("models/tfidf_lr_v1.joblib")
@@ -28,13 +28,15 @@ def check(message):
         else:
             scam_type = "not sure which kind of scam"
 
+    explanation, next_steps = explain(clean, scam_type, band)
+
     return {
         "language": str(language),
         "verdict": result,
         "confidence": band,
         "scam_type": scam_type,
-        "explanation": explain(clean, scam_type, band),
-        "next_steps": NEXT_STEPS,
+        "explanation": explanation,
+        "next_steps": next_steps,
         "disclaimer": DISCLAIMER,
     }
 
