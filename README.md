@@ -1,14 +1,74 @@
 # Satark
 
-Satark (सतर्क, "alert") checks a suspicious SMS or WhatsApp message and explains in plain language why it looks like a scam. It is built for messages in Marathi, Hindi and English.
+Satark (सतर्क, "alert") checks a suspicious SMS or WhatsApp message and explains in plain words why it looks like a scam, and what to do next. It is built for messages in Marathi, Hindi, English and Hinglish.
 
-**Status:** setting up (December 2026). Nothing to run yet.
+**Try it: https://satark-ymne.onrender.com**
 
-## Planned
+It runs on a free server that sleeps when idle, so the first check after a quiet spell can take a minute or two.
 
-- Paste a message and get a verdict plus the red flags behind it
-- Web app and Telegram bot
-- Stack: Python, FastAPI, PostgreSQL, Vue/Nuxt, Docker
+## What it does
+
+- Gives a verdict: "Likely scam", "Suspicious" or "No known scam pattern found"
+- Names one of 7 scam types, or says it is not sure
+- Explains the warning signs found in the message
+- Lists next steps, including the 1930 helpline and cybercrime.gov.in
+
+Replies are in English only for now.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[Paste a message] --> W[Nuxt web page]
+    W --> A[FastAPI /v1/check]
+    A --> R[Hide links, phone numbers, UPI IDs, OTPs]
+    R --> M1[Model 1: scam or not]
+    M1 -->|looks like a scam| M2[Model 2: which type]
+    M1 --> E[Rule-based explanation and next steps]
+    M2 --> E
+    E --> W
+```
+
+A separate model detects the language from the message. Satark does not save your message.
+
+The explanation and safety steps come from fixed, hand-checked rules, not from a language model, so it cannot invent a wrong step.
+
+## Run it locally
+
+Needs Python 3.12 and Node 24.
+
+```bash
+pip install -r requirements.txt
+uvicorn api.main:app --reload      # API on http://127.0.0.1:8000/docs
+```
+
+In a second terminal:
+
+```bash
+cd web
+npm install
+npm run dev                        # page on http://localhost:3000
+```
+
+Tests:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+## API
+
+`POST /v1/check` with `{"text": "..."}` (1 to 2,000 characters) returns `language`, `verdict`, `confidence`, `scam_type`, `explanation`, `next_steps` and `disclaimer`.
+
+## Known limitations
+
+- **It can miss scams**, especially ones that read like normal chat or a normal company notice.
+- It can flag real notices that use the same words as scams. It cannot check whether a link belongs to the real company.
+- The training data is largely synthetic, so scores on it are optimistic.
+- The test on private, hand-labelled messages is small (70), and only 20 of them are Hindi, Hinglish or Marathi.
+- Redaction uses patterns, so it can miss private details such as names and addresses.
+- The language detector mixes up some Hinglish and English messages. Its training script is not in this repository yet.
 
 ## Data
 
@@ -78,6 +138,10 @@ A second model labels flagged scams with one of 7 types (digital arrest, KYC/ban
 **Exam set (multilingual).** The exam set has no ground-truth scam types, so type accuracy is not measured yet. Confidence is much lower than on validation: of the 35 scams that the first model flagged, about a third scored below 0.5. English was the most confident (5 of 26 below 0.5), while Marathi and Hinglish were the least (7 of 9 below 0.5). Both are small samples. Low confidence on unfamiliar text is the intended behaviour: the app should say "not sure which kind of scam" below 0.5 instead of showing a type.
 
 **Next:** hand-label the true type of the exam scams, then repeat the calibration check on them; look for other templates with inconsistent labels; add Marathi and Hinglish examples.
+
+### Language detector
+
+Character n-grams + logistic regression over 14 languages. Validation accuracy 0.98 on 2,932 messages. English: precision 0.86, recall 0.99. Hinglish: precision 0.99, recall 0.92. It made 47 mistakes, and 39 of them were messages labelled Hinglish but predicted English, all from one source where the labels look wrong. The labels were left as they are.
 
 ## Licence
 
