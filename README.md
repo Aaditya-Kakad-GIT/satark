@@ -65,14 +65,27 @@ pytest
 
 - **It can miss scams**, especially ones that read like normal chat or a normal company notice.
 - It can flag real notices that use the same words as scams. It cannot check whether a link belongs to the real company.
-- The training data is largely synthetic, so scores on it are optimistic.
+- It is weaker on Hindi, Marathi and Hinglish than on English, because few real examples were available.
 - The test on private, hand-labelled messages is small (70), and only 20 of them are Hindi, Hinglish or Marathi.
 - Redaction uses patterns, so it can miss private details such as names and addresses.
 - The language detector mixes up some Hinglish and English messages. Its training script is not in this repository yet.
 
 ## Data
 
-The model is trained on open datasets, combined into one table of 14,016 messages. Part of the data is synthetic and templated: one source has 10,000 rows made from only about 743 unique texts. Each dataset and its licence will be listed in `data-notes.md`.
+The first model was trained on open datasets, combined into one table of 14,016 messages. Version 2 adds about 5,900 real messages (see `data-notes.md`). Part of the data is synthetic and templated: one source has 10,000 rows made from only about 743 unique texts. Each dataset and its licence will be listed in `data-notes.md`.
+
+## Results on 1,000 real messages
+
+Tested on 1,000 real messages collected from public datasets (478 scams, 522 safe), none of them copied from training. The labels were checked by Claude, not by a second person.
+
+| Model | Recall | Precision | Safe messages wrongly flagged |
+|-------|--------|-----------|-------------------------------|
+| v1 (mostly made-up training data) | 0.77 | 0.76 | 22% |
+| v2 (made-up + real training data) | 0.93 | 0.92 | 8% |
+
+- **Hindi and Marathi are still the weak spot.** v2 alone did worse on them, so messages in Indian scripts stay on v1. That rule was added after seeing this test, so the v2 score is slightly generous. On the Hindi, Hinglish and Marathi part it catches 23 of 34 scams and wrongly flags 11 of 23 safe messages.
+- **New scam wording is harder.** On the 54 scams least like the training data it caught 39.
+- Many test scams follow the same templates as the training data, as real scams do, so expect lower scores on brand-new scams.
 
 ## Baseline results
 

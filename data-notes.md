@@ -57,3 +57,17 @@ Licence and page row counts were read from each dataset page on 3 Dec 2026. The 
 
 - Ridham115, *indian-scam-sms-synthetic-audited*, Hugging Face, CC BY 4.0.
 - Ponnekanty Y. R. T., Sahoo A., Puthiyaveettil F. S., Elangovan R., Abirami A. M., *Spam SMS in Hindi Language*, IEEE DataPort, doi:10.21227/5y8x-n678, CC BY 4.0.
+
+## Added for model 1 v2 (29 Dec 2026)
+
+About 5,900 real messages plus 1,000 made-up Indian ones, in `real_train_v2.csv` (not in this repo). Anything close to the 1,000 test messages was removed.
+
+| Source | Licence |
+|--------|---------|
+| [Fishing for Smishing, IMC 2025](https://github.com/reportsmishing/Smishing-Dataset-IMC25) | CC BY 4.0 |
+| [India Spam SMS](https://github.com/junioralive/india-spam-sms-classification) | MIT |
+| [Kavach](https://github.com/rajeshravi2004/kavach) (includes Mishra & Soni and NCSU messages, and the made-up ones) | CC BY 4.0 |
+| [Indian SMS, Yadav et al.](https://github.com/princebari/-SMS-Spam-Classification-on-Indian-Dataset-A-Crowdsourced-Collection-of-Hindi-and-English-Messages) | None stated: do not republish |
+
+- About 700 tricky bank, telecom and loan messages were labelled by Claude, and about 100 wrong "scam" labels in the reported data were corrected.
+- The India Spam SMS "ham" rows contain chat from a fake stock-tips group. Those rows were removed.

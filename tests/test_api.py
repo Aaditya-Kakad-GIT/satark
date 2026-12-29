@@ -36,6 +36,20 @@ def test_bad_length_is_rejected(text):
     assert client.post("/v1/check", json={"text": text}).status_code == 422
 
 
+@pytest.mark.parametrize("text", [
+    "Out for delivery: your Flipkart package will be delivered today. Pay Rs 495 by cash or UPI.",
+    "Payment of Rs 299 received for your Airtel mobile. Thank you.",
+])
+def test_genuine_alerts_are_not_flagged(text):
+    assert client.post("/v1/check", json={"text": text}).json()["confidence"] == "Low"
+
+
+def test_hindi_scam_is_flagged():
+    body = client.post("/v1/check", json={
+        "text": "आपका बिजली कनेक्शन आज रात काट दिया जाएगा। तुरंत 9000000000 पर कॉल करें।"}).json()
+    assert body["confidence"] != "Low"
+
+
 def test_health_answers_without_database():
     r = client.get("/health")
     assert r.status_code == 200
